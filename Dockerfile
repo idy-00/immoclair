@@ -27,12 +27,13 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
-RUN composer dump-autoload --optimize
-RUN npm run build
 
 RUN mkdir -p storage/logs storage/framework/sessions storage/framework/views storage/framework/cache/data bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
+
+RUN composer dump-autoload --optimize
+RUN npm run build
 
 RUN sed -i 's/Listen 80/Listen 8080/' /etc/apache2/ports.conf \
     && sed -i 's/:80/:8080/' /etc/apache2/sites-available/*.conf
