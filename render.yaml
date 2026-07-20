@@ -18,7 +18,7 @@ services:
       - key: APP_DEBUG
         value: "false"
       - key: APP_KEY
-        value: "base64:ZBY58FrcVIO53J69WxOxicV7isoG/JMbqfli/+ymhTg="
+        sync: false
       - key: APP_URL
         value: "https://immoclair.onrender.com"
       - key: LOG_CHANNEL
