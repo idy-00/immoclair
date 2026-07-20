@@ -16,7 +16,7 @@ services:
       - key: APP_ENV
         value: production
       - key: APP_DEBUG
-        value: "true"
+        value: "false"
       - key: APP_KEY
         value: "base64:ZBY58FrcVIO53J69WxOxicV7isoG/JMbqfli/+ymhTg="
       - key: APP_URL
