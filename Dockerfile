@@ -25,9 +25,7 @@ RUN npm run build
 
 RUN php artisan view:cache
 
-RUN chown -R www-data:www-data storage bootstrap/cache \
-    && find storage bootstrap/cache -type d -exec chmod 770 {} + \
-    && find storage bootstrap/cache -type f -exec chmod 660 {} +
+RUN chmod -R 777 storage bootstrap/cache
 
 EXPOSE 8080
 CMD php artisan migrate --force && php artisan storage:link && php artisan serve --host=0.0.0.0 --port=8080

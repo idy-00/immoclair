@@ -18,12 +18,9 @@ services:
       - key: APP_DEBUG
         value: "false"
       - key: APP_KEY
-        generateValue: true
+        value: "base64:ZBY58FrcVIO53J69WxOxicV7isoG/JMbqfli/+ymhTg="
       - key: APP_URL
-        fromService:
-          name: immoclair
-          type: web
-          property: host
+        value: "https://immoclair.onrender.com"
       - key: LOG_CHANNEL
         value: stderr
       - key: DB_CONNECTION
