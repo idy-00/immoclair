@@ -1,0 +1,198 @@
+/* Self-hosted fonts — no external CDN */
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/playfair-display/700.css';
+@import '@fontsource/playfair-display/800.css';
+
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Playfair Display', ui-serif, Georgia, serif;
+}
+
+/* ─── Design tokens ─────────────────────────────────────────── */
+:root {
+    --ic-charcoal: #1C1C1E;
+    --ic-charcoal-hover: #2D2D30;
+    --ic-ivory: #F7F4EF;
+    --ic-copper: #B5622A;
+    --ic-copper-dark: #9E5525;
+    --ic-stone: #8A7968;
+    --ic-cream: #FEFCF8;
+    --ic-green: #2A6B48;
+    --ic-amber: #C47A1E;
+    --ic-crimson: #8B2020;
+    --ic-border: #E8E0D4;
+    --ic-border-input: #D4C9B8;
+}
+
+/* ─── Base ───────────────────────────────────────────────────── */
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--ic-ivory);
+}
+
+.font-display { font-family: 'Playfair Display', serif; }
+
+/* ─── Color utilities ────────────────────────────────────────── */
+.bg-charcoal  { background-color: var(--ic-charcoal); }
+.text-charcoal { color: var(--ic-charcoal); }
+.bg-copper    { background-color: var(--ic-copper); }
+.text-copper  { color: var(--ic-copper); }
+.border-copper { border-color: var(--ic-copper); }
+.bg-cream     { background-color: var(--ic-cream); }
+.text-stone   { color: var(--ic-stone); }
+
+/* Legacy aliases — keeps older views working */
+.bg-navy      { background-color: var(--ic-charcoal); }
+.bg-navy-dark { background-color: var(--ic-charcoal-hover); }
+.text-navy    { color: var(--ic-charcoal); }
+.bg-gold      { background-color: var(--ic-copper); }
+.text-gold    { color: var(--ic-copper); }
+.border-gold  { border-color: var(--ic-copper); }
+
+/* ─── Clarity badges ────────────────────────────────────────── */
+.clarity-high {
+    background: #E8F4EE;
+    color: #2A6B48;
+    border: 1px solid #A8D5B8;
+}
+.clarity-medium {
+    background: #FEF3E2;
+    color: #C47A1E;
+    border: 1px solid #F0C882;
+}
+.clarity-low {
+    background: #FDEAEA;
+    color: #8B2020;
+    border: 1px solid #E8A8A8;
+}
+
+/* ─── Clarity score bars — flat, no gradients ───────────────── */
+.clarity-bar-fill-high   { background: #2A6B48; }
+.clarity-bar-fill-medium { background: #C47A1E; }
+.clarity-bar-fill-low    { background: #8B2020; }
+
+/* ─── Nav ───────────────────────────────────────────────────── */
+.nav-link {
+    font-weight: 500;
+    font-size: 0.875rem;
+    transition: color 0.15s;
+    color: rgba(255, 255, 255, 0.60);
+}
+.nav-link:hover { color: #ffffff; }
+
+/* ─── Buttons ────────────────────────────────────────────────── */
+.btn-primary {
+    @apply px-5 py-2.5 rounded-lg font-semibold text-sm transition-all;
+    background: var(--ic-charcoal);
+    color: white;
+    border: none;
+}
+.btn-primary:hover { background: var(--ic-charcoal-hover); }
+
+.btn-copper {
+    @apply px-5 py-2.5 rounded-lg font-semibold text-sm transition-all;
+    background: var(--ic-copper);
+    color: white;
+    border: none;
+}
+.btn-copper:hover { background: var(--ic-copper-dark); }
+
+/* Alias — old views that use btn-gold keep working */
+.btn-gold {
+    @apply px-5 py-2.5 rounded-lg font-semibold text-sm transition-all;
+    background: var(--ic-copper);
+    color: white;
+    border: none;
+}
+.btn-gold:hover { background: var(--ic-copper-dark); }
+
+/* Outline on light backgrounds */
+.btn-outline {
+    @apply px-5 py-2.5 rounded-lg font-semibold text-sm transition-all;
+    border: 1.5px solid var(--ic-border-input);
+    color: var(--ic-charcoal);
+    background: transparent;
+}
+.btn-outline:hover { border-color: var(--ic-charcoal); }
+
+/* Outline on dark (charcoal) backgrounds */
+.btn-outline-white {
+    @apply px-5 py-2.5 rounded-lg font-semibold text-sm transition-all;
+    border: 1.5px solid rgba(255, 255, 255, 0.40);
+    color: white;
+    background: transparent;
+}
+.btn-outline-white:hover { border-color: white; }
+
+/* ─── Cards ──────────────────────────────────────────────────── */
+.card {
+    @apply rounded-2xl overflow-hidden transition-shadow;
+    background: var(--ic-cream);
+    border: 1px solid var(--ic-border);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+.card:hover { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10); }
+
+.card-flat {
+    @apply rounded-2xl overflow-hidden;
+    background: var(--ic-cream);
+    border: 1px solid var(--ic-border);
+}
+
+/* ─── Forms ─────────────────────────────────────────────────── */
+.input {
+    @apply w-full rounded-lg px-4 py-2.5 text-sm focus:outline-none;
+    border: 1.5px solid var(--ic-border-input);
+    background: white;
+    color: var(--ic-charcoal);
+}
+.input:focus { border-color: var(--ic-charcoal); }
+
+.label {
+    @apply block text-sm font-medium mb-1.5;
+    color: var(--ic-charcoal);
+}
+
+/* ─── Alerts ────────────────────────────────────────────────── */
+.alert-success {
+    @apply rounded-lg px-4 py-3 text-sm;
+    background: #E8F4EE;
+    border: 1px solid #A8D5B8;
+    color: #2A6B48;
+}
+.alert-error {
+    @apply rounded-lg px-4 py-3 text-sm;
+    background: #FDEAEA;
+    border: 1px solid #E8A8A8;
+    color: #8B2020;
+}
+.alert-warning {
+    @apply rounded-lg px-4 py-3 text-sm;
+    background: #FEF3E2;
+    border: 1px solid #F0C882;
+    color: #C47A1E;
+}
+.alert-info {
+    @apply rounded-lg px-4 py-3 text-sm;
+    background: #F0EDE8;
+    border: 1px solid #D4C9B8;
+    color: #1C1C1E;
+}
+
+/* ─── Legal disclaimer ──────────────────────────────────────── */
+.legal-notice {
+    @apply text-xs rounded-lg p-3;
+    color: var(--ic-stone);
+    background: #F0EDE8;
+    border: 1px solid var(--ic-border);
+}
