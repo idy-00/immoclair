@@ -1,0 +1,11 @@
+node_modules
+vendor
+public/build
+public/storage
+public/hot
+storage/*.key
+.env
+.env.*
+.git
+.gitignore
+*.log

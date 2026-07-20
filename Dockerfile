@@ -32,11 +32,31 @@ RUN mkdir -p storage/logs storage/framework/sessions storage/framework/views sto
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
 
+# Temporary .env so artisan/vite don't crash during build
+RUN echo "APP_NAME=ImmoClair\nAPP_ENV=production\nAPP_KEY=base64:placeholder000000000000000000000000000=\nAPP_DEBUG=false\nAPP_URL=https://immoclair.onrender.com\nDB_CONNECTION=sqlite" > .env
+
 RUN composer dump-autoload --optimize
 RUN npm run build
+RUN php artisan view:cache
+
+# Remove build-time .env (runtime env vars come from Render)
+RUN rm -f .env
 
 RUN sed -i 's/Listen 80/Listen 8080/' /etc/apache2/ports.conf \
     && sed -i 's/:80/:8080/' /etc/apache2/sites-available/*.conf
 
 EXPOSE 8080
-CMD php artisan migrate --force && php artisan storage:link && apache2-foreground
+CMD echo "APP_NAME=ImmoClair" > .env && \
+    echo "APP_ENV=production" >> .env && \
+    echo "APP_KEY=${APP_KEY}" >> .env && \
+    echo "APP_DEBUG=false" >> .env && \
+    echo "APP_URL=${APP_URL:-https://immoclair.onrender.com}" >> .env && \
+    echo "DB_CONNECTION=pgsql" >> .env && \
+    echo "DATABASE_URL=${DATABASE_URL}" >> .env && \
+    echo "SESSION_DRIVER=database" >> .env && \
+    echo "CACHE_STORE=database" >> .env && \
+    echo "LOG_CHANNEL=stderr" >> .env && \
+    php artisan config:cache && \
+    php artisan migrate --force && \
+    php artisan storage:link && \
+    apache2-foreground
