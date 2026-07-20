@@ -23,9 +23,8 @@ COPY . .
 RUN composer dump-autoload --optimize
 RUN npm run build
 
-RUN php artisan view:cache
-
-RUN chmod -R 777 storage bootstrap/cache
+RUN mkdir -p storage/logs storage/framework/sessions storage/framework/views storage/framework/cache/data bootstrap/cache \
+    && chmod -R 777 storage bootstrap/cache
 
 EXPOSE 8080
 CMD php artisan migrate --force && php artisan storage:link && php artisan serve --host=0.0.0.0 --port=8080
