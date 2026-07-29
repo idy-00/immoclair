@@ -56,6 +56,10 @@ CMD echo "APP_NAME=ImmoClair" > .env && \
     echo "SESSION_DRIVER=database" >> .env && \
     echo "CACHE_STORE=database" >> .env && \
     echo "LOG_CHANNEL=stderr" >> .env && \
+    echo "MAIL_MAILER=${MAIL_MAILER:-resend}" >> .env && \
+    echo "RESEND_API_KEY=${RESEND_API_KEY}" >> .env && \
+    echo "MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS:-noreply@immoclair.onrender.com}" >> .env && \
+    echo "MAIL_FROM_NAME=${MAIL_FROM_NAME:-ImmoClair}" >> .env && \
     php artisan config:cache && \
     php artisan migrate --force && \
     php artisan storage:link && \

@@ -37,3 +37,11 @@ services:
         value: database
       - key: FILESYSTEM_DISK
         value: local
+      - key: MAIL_MAILER
+        value: resend
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM_ADDRESS
+        value: "noreply@immoclair.onrender.com"
+      - key: MAIL_FROM_NAME
+        value: "ImmoClair"
