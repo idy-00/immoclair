@@ -31,8 +31,8 @@
                         <div class="text-sm font-medium text-gray-700">{{ $doc->getDocTypeLabel() }}</div>
                         <div class="text-xs text-gray-400">{{ $doc->original_name }}</div>
                     </div>
-                    <a href="{{ asset('storage/'.$doc->file_path) }}" target="_blank"
-                       class="text-xs bg-navy text-white px-3 py-1.5 rounded-lg hover:bg-navy/90">Voir</a>
+                    <a href="{{ route('documents.download', $doc) }}" target="_blank"
+                       class="text-xs bg-navy text-white px-3 py-1.5 rounded-lg hover:bg-navy/90">Télécharger</a>
                 </div>
                 @empty
                 <p class="text-sm text-gray-400">Aucun document soumis.</p>

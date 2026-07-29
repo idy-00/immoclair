@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Inscription — ImmoClair</title>
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpg') }}">
     @vite(['resources/css/app.css','resources/js/app.js'])
     <style>
         @keyframes kbRight {
@@ -62,9 +63,7 @@
         <div class="absolute inset-0" style="background:rgba(20,18,16,0.72)"></div>
 
         <a href="{{ route('home') }}" class="relative z-10 flex items-center gap-3 w-fit">
-            <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:#B5622A">
-                <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
-            </div>
+            <img src="{{ asset('images/logo.jpg') }}" alt="ImmoClair" class="w-11 h-11 rounded-xl object-contain" style="background:#fff">
             <span class="font-display font-bold text-white text-xl">ImmoClair</span>
         </a>
 

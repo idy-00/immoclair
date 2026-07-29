@@ -18,7 +18,11 @@
         <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
         </svg>
+        @if($property->isForRent())
+        <span><strong>Important :</strong> ImmoClair ne remplace pas un notaire, un avocat, un huissier ou les autorites foncieres. Le score de clarte est une aide a la decision basee sur les documents fournis, pas une certification officielle. Consultez un professionnel juridique avant de signer tout contrat de bail.</span>
+        @else
         <span><strong>Important :</strong> ImmoClair ne remplace pas un notaire, un avocat ou les autorites foncieres. Le score de clarte et le statut de verification sont une aide a la decision basee sur les documents fournis, pas une certification officielle. Consultez un professionnel juridique avant tout acte d'achat.</span>
+        @endif
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -95,27 +99,77 @@
                         </div>
                     </div>
                     <div class="text-right shrink-0">
-                        <div class="font-bold text-2xl" style="color:#1C1C1E">{{ $property->formatted_price }}</div>
-                        @if($property->advance_required)
-                            <div class="text-xs mt-0.5" style="color:#8A7968">Avance : {{ number_format($property->advance_required, 0, ',', ' ') }} FCFA</div>
+                        @if($property->isForRent() && $property->monthly_rent)
+                            <div class="font-bold text-2xl" style="color:#B5622A">{{ $property->formatted_rent }}</div>
+                            @if($property->isForSale() && $property->price)
+                                <div class="text-sm mt-0.5" style="color:#8A7968">ou {{ $property->formatted_price }} à l'achat</div>
+                            @endif
+                        @else
+                            <div class="font-bold text-2xl" style="color:#1C1C1E">{{ $property->formatted_price }}</div>
+                            @if($property->advance_required)
+                                <div class="text-xs mt-0.5" style="color:#8A7968">Avance : {{ number_format($property->advance_required, 0, ',', ' ') }} FCFA</div>
+                            @endif
                         @endif
+                        <span class="inline-block mt-1 px-2 py-0.5 rounded text-xs font-semibold {{ $property->transaction_type === 'location' ? 'text-white' : '' }}" style="background:{{ $property->transaction_type === 'location' ? '#B5622A' : ($property->transaction_type === 'vente_location' ? '#6B5B4D' : '#E8E0D4') }}; color:{{ $property->transaction_type !== 'vente' ? '#fff' : '#1C1C1E' }}">
+                            {{ $property->getTransactionTypeLabel() }}
+                        </span>
                     </div>
                 </div>
 
                 {{-- Specs grid --}}
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-                    @foreach([
-                        ['label'=>'Type','value'=>$property->getPropertyTypeLabel()],
-                        ['label'=>'Vendeur','value'=>$property->seller->getSellerTypeLabel()],
-                        ['label'=>'Surface','value'=>$property->surface_area ? $property->surface_area.'m²' : 'N/A'],
-                        ['label'=>'Paiement','value'=>ucfirst($property->payment_terms)],
-                    ] as $spec)
+                    @php
+                        $specs = [
+                            ['label'=>'Type','value'=>$property->getPropertyTypeLabel()],
+                            ['label'=>$property->isForRent() ? 'Bailleur' : 'Vendeur','value'=>$property->seller->getSellerTypeLabel()],
+                            ['label'=>'Surface','value'=>$property->surface_area ? $property->surface_area.'m²' : 'N/A'],
+                        ];
+                        if ($property->isForRent()) {
+                            $specs[] = ['label'=>'Meublé','value'=> $property->furnished ? 'Oui' : 'Non'];
+                        } else {
+                            $specs[] = ['label'=>'Paiement','value'=>ucfirst($property->payment_terms)];
+                        }
+                    @endphp
+                    @foreach($specs as $spec)
                     <div class="rounded-lg p-3" style="background:#F7F4EF">
                         <div class="text-xs mb-0.5" style="color:#8A7968">{{ $spec['label'] }}</div>
                         <div class="text-sm font-semibold" style="color:#1C1C1E">{{ $spec['value'] }}</div>
                     </div>
                     @endforeach
                 </div>
+
+                {{-- Rental details --}}
+                @if($property->isForRent())
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+                    @if($property->deposit_months)
+                    <div class="rounded-lg p-3" style="background:#FEF3E2; border:1px solid #F0C882">
+                        <div class="text-xs mb-0.5" style="color:#C47A1E">Caution</div>
+                        <div class="text-sm font-semibold" style="color:#1C1C1E">{{ $property->deposit_months }} mois</div>
+                    </div>
+                    @endif
+                    @if($property->lease_duration_months)
+                    <div class="rounded-lg p-3" style="background:#F7F4EF">
+                        <div class="text-xs mb-0.5" style="color:#8A7968">Durée bail</div>
+                        <div class="text-sm font-semibold" style="color:#1C1C1E">{{ $property->lease_duration_months }} mois</div>
+                    </div>
+                    @endif
+                    <div class="rounded-lg p-3" style="background:#F7F4EF">
+                        <div class="text-xs mb-0.5" style="color:#8A7968">Charges</div>
+                        <div class="text-sm font-semibold" style="color:#1C1C1E">{{ $property->charges_included ? 'Incluses' : 'Non incluses' }}</div>
+                    </div>
+                    @if($property->available_from)
+                    <div class="rounded-lg p-3" style="background:#E8F4EE; border:1px solid #A8D5B8">
+                        <div class="text-xs mb-0.5" style="color:#2A6B48">Disponible</div>
+                        <div class="text-sm font-semibold" style="color:#1C1C1E">{{ $property->available_from->format('d/m/Y') }}</div>
+                    </div>
+                    @endif
+                </div>
+                @if($property->charges_detail)
+                    <div class="text-xs mb-4 p-2 rounded" style="background:#F7F4EF; color:#8A7968">
+                        <strong>Détail charges :</strong> {{ $property->charges_detail }}
+                    </div>
+                @endif
+                @endif
 
                 <h2 class="font-semibold mb-2 pb-2" style="color:#1C1C1E; border-bottom:1px solid #E8E0D4">Description</h2>
                 <p class="text-sm leading-relaxed" style="color:#3A3A3C">{{ $property->description }}</p>
@@ -246,7 +300,11 @@
 
             {{-- Visit request --}}
             @auth
-                @if($property->availability === 'disponible' || $property->availability === 'en_construction')
+                @php
+                    $canVisit = in_array($property->availability, ['disponible', 'en_construction', 'en_preavis']);
+                    $isRental = $property->isForRent();
+                @endphp
+                @if($canVisit)
                 <div class="card-flat p-5" x-data="{ open: false }">
                     <h3 class="font-semibold text-sm mb-3" style="color:#1C1C1E">Demander une visite</h3>
                     <button @click="open = !open" class="btn-primary w-full text-center text-sm">
@@ -260,50 +318,85 @@
                                 <select name="visit_type" class="input text-sm">
                                     <option value="physique">Visite physique</option>
                                     <option value="virtuelle">Visite virtuelle</option>
-                                    <option value="video_diaspora">Video (Diaspora)</option>
+                                    <option value="video_diaspora">Vidéo (Diaspora)</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="label text-xs">Date souhaitee</label>
+                                <label class="label text-xs">Date souhaitée</label>
                                 <input type="datetime-local" name="preferred_date" class="input text-sm"
                                        min="{{ now()->addDay()->format('Y-m-d\TH:i') }}">
                             </div>
                             <div>
                                 <label class="label text-xs">Message (optionnel)</label>
-                                <textarea name="message" rows="2" class="input text-sm" placeholder="Precisez vos disponibilites…"></textarea>
+                                <textarea name="message" rows="2" class="input text-sm" placeholder="Précisez vos disponibilités…"></textarea>
                             </div>
                             <button type="submit" class="btn-primary w-full text-sm">Envoyer la demande</button>
                         </form>
                     </div>
                 </div>
 
-                {{-- Reservation --}}
+                {{-- Reservation (sale) or Rental request (location) --}}
                 @if($property->clarity_score >= 20)
                 <div class="card-flat p-5" x-data="{ open: false }">
-                    <h3 class="font-semibold text-sm mb-1" style="color:#1C1C1E">Reserver ce bien</h3>
-                    <p class="text-xs mb-3" style="color:#8A7968">Score de clarte suffisant pour reserver.</p>
-                    <button @click="open = !open" class="btn-copper w-full text-center text-sm">
-                        Demander une reservation
-                    </button>
-                    <div x-show="open" x-transition class="mt-4">
-                        <form action="{{ route('reservations.store', $property) }}" method="POST" class="space-y-3">
-                            @csrf
-                            <div>
-                                <label class="label text-xs">Montant d'avance propose (FCFA)</label>
-                                <input type="number" name="advance_amount" class="input text-sm"
-                                       placeholder="{{ $property->advance_required ?? '0' }}">
-                            </div>
-                            <div>
-                                <label class="label text-xs">Message au vendeur *</label>
-                                <textarea name="buyer_message" rows="3" required class="input text-sm"
-                                          placeholder="Presentez-vous et expliquez votre projet…"></textarea>
-                            </div>
-                            <div class="legal-notice text-xs">
-                                Une reservation n'est pas un acte de vente. Passez toujours par un notaire pour finaliser la transaction.
-                            </div>
-                            <button type="submit" class="btn-copper w-full text-sm">Envoyer la demande</button>
-                        </form>
-                    </div>
+                    @if($isRental)
+                        <h3 class="font-semibold text-sm mb-1" style="color:#1C1C1E">Demander la location</h3>
+                        <p class="text-xs mb-3" style="color:#8A7968">Score de clarté suffisant pour candidater.</p>
+                        <button @click="open = !open" class="btn-copper w-full text-center text-sm">
+                            Soumettre ma candidature
+                        </button>
+                        <div x-show="open" x-transition class="mt-4">
+                            <form action="{{ route('reservations.store', $property) }}" method="POST" class="space-y-3">
+                                @csrf
+                                <input type="hidden" name="is_rental" value="1">
+                                <div>
+                                    <label class="label text-xs">Situation professionnelle *</label>
+                                    <select name="professional_status" class="input text-sm" required>
+                                        <option value="">Sélectionner</option>
+                                        <option value="salarie">Salarié(e)</option>
+                                        <option value="entrepreneur">Entrepreneur</option>
+                                        <option value="fonctionnaire">Fonctionnaire</option>
+                                        <option value="etudiant">Étudiant(e)</option>
+                                        <option value="retraite">Retraité(e)</option>
+                                        <option value="autre">Autre</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="label text-xs">Message au bailleur *</label>
+                                    <textarea name="buyer_message" rows="3" required class="input text-sm"
+                                              placeholder="Présentez-vous : profession, revenus, garants éventuels, date d'entrée souhaitée…"></textarea>
+                                </div>
+                                <div class="legal-notice text-xs">
+                                    Cette demande ne constitue pas un engagement contractuel. Le contrat de bail devra être signé devant un professionnel habilité.
+                                </div>
+                                <button type="submit" class="btn-copper w-full text-sm">Envoyer ma candidature</button>
+                            </form>
+                        </div>
+                    @else
+                        <h3 class="font-semibold text-sm mb-1" style="color:#1C1C1E">Réserver ce bien</h3>
+                        <p class="text-xs mb-3" style="color:#8A7968">Score de clarté suffisant pour réserver.</p>
+                        <button @click="open = !open" class="btn-copper w-full text-center text-sm">
+                            Demander une réservation
+                        </button>
+                        <div x-show="open" x-transition class="mt-4">
+                            <form action="{{ route('reservations.store', $property) }}" method="POST" class="space-y-3">
+                                @csrf
+                                <div>
+                                    <label class="label text-xs">Montant d'avance proposé (FCFA)</label>
+                                    <input type="number" name="advance_amount" class="input text-sm"
+                                           placeholder="{{ $property->advance_required ?? '0' }}">
+                                </div>
+                                <div>
+                                    <label class="label text-xs">Message au vendeur *</label>
+                                    <textarea name="buyer_message" rows="3" required class="input text-sm"
+                                              placeholder="Présentez-vous et expliquez votre projet…"></textarea>
+                                </div>
+                                <div class="legal-notice text-xs">
+                                    Une réservation n'est pas un acte de vente. Passez toujours par un notaire pour finaliser la transaction.
+                                </div>
+                                <button type="submit" class="btn-copper w-full text-sm">Envoyer la demande</button>
+                            </form>
+                        </div>
+                    @endif
                 </div>
                 @else
                 <div class="card-flat p-4 alert-warning">
@@ -311,7 +404,7 @@
                         <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
                         </svg>
-                        <p class="text-xs">Score de clarte insuffisant pour reserver. Attendez que la verification documentaire soit complete.</p>
+                        <p class="text-xs">Score de clarté insuffisant pour {{ $isRental ? 'candidater' : 'réserver' }}. Attendez que la vérification documentaire soit complète.</p>
                     </div>
                 </div>
                 @endif
@@ -319,9 +412,9 @@
 
             @else
                 <div class="card-flat p-5 text-center">
-                    <p class="text-sm mb-3" style="color:#8A7968">Connectez-vous pour demander une visite ou reserver.</p>
+                    <p class="text-sm mb-3" style="color:#8A7968">Connectez-vous pour demander une visite ou {{ $property->isForRent() ? 'louer' : 'réserver' }}.</p>
                     <a href="{{ route('login') }}" class="btn-primary w-full text-center text-sm block">Se connecter</a>
-                    <a href="{{ route('register') }}" class="block mt-2 text-xs hover:underline" style="color:#1C1C1E">Creer un compte gratuitement</a>
+                    <a href="{{ route('register') }}" class="block mt-2 text-xs hover:underline" style="color:#1C1C1E">Créer un compte gratuitement</a>
                 </div>
             @endauth
 

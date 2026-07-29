@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Accueil')
-@section('meta_description', 'Achetez un bien immobilier au Sénégal en toute sécurité. ImmoClair vérifie les documents et vous donne un score de clarté avant tout engagement.')
+@section('meta_description', 'Achetez ou louez un bien immobilier au Sénégal en toute sécurité. ImmoClair vérifie les documents et vous donne un score de clarté avant tout engagement.')
 
 @section('content')
 
@@ -40,7 +40,7 @@
 
             <h1 class="hero-fade-in font-display font-bold text-white leading-tight mb-6"
                 style="font-size: clamp(2.8rem, 6vw, 4.5rem); line-height:1.06; animation-delay:.2s;">
-                Achetez en toute clarté
+                Achetez ou louez<br>en toute clarté
             </h1>
 
             <p class="hero-fade-in text-white/70 leading-relaxed mb-8 max-w-xl"
@@ -52,45 +52,66 @@
 
             {{-- Search bar --}}
             <form action="{{ route('properties.index') }}" method="GET"
-                  class="hero-fade-in bg-white rounded-2xl p-1.5 flex flex-col sm:flex-row gap-1.5"
-                  style="animation-delay:.5s; box-shadow: 0 2px 12px rgba(0,0,0,0.18);">
+                  class="hero-fade-in bg-white rounded-2xl p-1.5"
+                  style="animation-delay:.5s; box-shadow: 0 2px 12px rgba(0,0,0,0.18);"
+                  x-data="{ mode: 'vente' }">
 
-                {{-- Text search --}}
-                <div class="flex-1 flex items-center gap-2 px-4">
-                    <svg class="shrink-0" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#8A7968" stroke-width="2">
-                        <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
-                    </svg>
-                    <input type="text" name="search" placeholder="Quartier, ville, type de bien…"
-                           class="w-full py-3 text-sm placeholder-gray-400 focus:outline-none bg-transparent"
-                           style="color:#1C1C1E;">
-                </div>
-
-                {{-- Selects + Submit --}}
-                <div class="flex gap-1.5 px-2 sm:px-0">
-                    <select name="city"
-                            class="px-3 py-3 text-sm rounded-xl focus:outline-none transition-colors border-0"
-                            style="background:#F7F4EF; color:#1C1C1E;">
-                        <option value="">Ville</option>
-                        <option>Dakar</option>
-                        <option>Thiès</option>
-                        <option>Saint-Louis</option>
-                        <option>Diamniadio</option>
-                    </select>
-                    <select name="property_type"
-                            class="px-3 py-3 text-sm rounded-xl focus:outline-none transition-colors border-0"
-                            style="background:#F7F4EF; color:#1C1C1E;">
-                        <option value="">Type</option>
-                        <option value="terrain">Terrain</option>
-                        <option value="maison">Maison</option>
-                        <option value="villa">Villa</option>
-                        <option value="appartement">Appt.</option>
-                        <option value="local_commercial">Commercial</option>
-                    </select>
-                    <button type="submit"
-                            class="btn-copper px-6 py-3 rounded-xl text-white text-sm font-semibold whitespace-nowrap transition-all hover:opacity-90 active:scale-95"
-                            style="background:#B5622A;">
-                        Rechercher
+                {{-- Transaction type toggle --}}
+                <div class="flex gap-1 p-1 rounded-xl mb-1.5" style="background:#F7F4EF;">
+                    <button type="button" @click="mode = 'vente'"
+                            :class="mode === 'vente' ? 'bg-white shadow-sm' : ''"
+                            class="flex-1 py-2 text-xs font-semibold rounded-lg transition-all"
+                            :style="mode === 'vente' ? 'color:#1C1C1E' : 'color:#8A7968'">
+                        Acheter
                     </button>
+                    <button type="button" @click="mode = 'location'"
+                            :class="mode === 'location' ? 'text-white' : ''"
+                            :style="mode === 'location' ? 'background:#B5622A; color:white' : 'color:#8A7968'"
+                            class="flex-1 py-2 text-xs font-semibold rounded-lg transition-all">
+                        Louer
+                    </button>
+                </div>
+                <input type="hidden" name="transaction_type" :value="mode === 'location' ? 'location' : ''">
+
+                <div class="flex flex-col sm:flex-row gap-1.5">
+                    {{-- Text search --}}
+                    <div class="flex-1 flex items-center gap-2 px-4">
+                        <svg class="shrink-0" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#8A7968" stroke-width="2">
+                            <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
+                        </svg>
+                        <input type="text" name="search" placeholder="Quartier, ville, type de bien…"
+                               class="w-full py-3 text-sm placeholder-gray-400 focus:outline-none bg-transparent"
+                               style="color:#1C1C1E;">
+                    </div>
+
+                    {{-- Selects + Submit --}}
+                    <div class="flex gap-1.5 px-2 sm:px-0">
+                        <select name="city"
+                                class="px-3 py-3 text-sm rounded-xl focus:outline-none transition-colors border-0"
+                                style="background:#F7F4EF; color:#1C1C1E;">
+                            <option value="">Ville</option>
+                            <option>Dakar</option>
+                            <option>Thiès</option>
+                            <option>Saint-Louis</option>
+                            <option>Diamniadio</option>
+                        </select>
+                        <select name="property_type"
+                                class="px-3 py-3 text-sm rounded-xl focus:outline-none transition-colors border-0"
+                                style="background:#F7F4EF; color:#1C1C1E;">
+                            <option value="">Type</option>
+                            <option value="terrain">Terrain</option>
+                            <option value="maison">Maison</option>
+                            <option value="villa">Villa</option>
+                            <option value="appartement">Appt.</option>
+                            <option value="local_commercial">Commercial</option>
+                            <option value="bureau">Bureau</option>
+                        </select>
+                        <button type="submit"
+                                class="btn-copper px-6 py-3 rounded-xl text-white text-sm font-semibold whitespace-nowrap transition-all hover:opacity-90 active:scale-95"
+                                style="background:#B5622A;">
+                            Rechercher
+                        </button>
+                    </div>
                 </div>
             </form>
 
@@ -103,6 +124,11 @@
                     {{ $lbl }}
                 </a>
                 @endforeach
+                <a href="{{ route('properties.index') }}?transaction_type=location"
+                   class="px-3 py-1.5 border text-xs rounded-full transition-colors"
+                   style="background:rgba(181,98,42,0.22); border-color:rgba(181,98,42,0.45); color:rgba(255,200,160,0.95);">
+                    À louer
+                </a>
                 <a href="{{ route('properties.index') }}?clarity_level=eleve"
                    class="inline-flex items-center gap-1.5 px-3 py-1.5 border text-xs rounded-full transition-colors"
                    style="background:rgba(42,107,72,0.18); border-color:rgba(42,107,72,0.40); color:rgba(180,240,200,0.90);">

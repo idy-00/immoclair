@@ -49,17 +49,22 @@
             @endif
         </div>
 
-        {{-- Featured badge (top-right) --}}
-        @if($property->is_featured)
-        <div class="absolute top-3 right-3">
-            <span class="px-2 py-1 rounded-lg text-xs font-bold text-white shadow-sm flex items-center gap-1" style="background:#B5622A">
+        {{-- Transaction type + Featured badge (top-right) --}}
+        <div class="absolute top-3 right-3 flex flex-col gap-1.5 items-end">
+            @if($property->transaction_type === 'location')
+                <span class="px-2 py-1 rounded-lg text-xs font-bold text-white shadow-sm" style="background:#B5622A">À louer</span>
+            @elseif($property->transaction_type === 'vente_location')
+                <span class="px-2 py-1 rounded-lg text-xs font-bold text-white shadow-sm" style="background:#6B5B4D">Vente/Location</span>
+            @endif
+            @if($property->is_featured)
+            <span class="px-2 py-1 rounded-lg text-xs font-bold text-white shadow-sm flex items-center gap-1" style="background:#1C1C1E">
                 <svg class="w-3 h-3 shrink-0" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
                 </svg>
                 Vedette
             </span>
+            @endif
         </div>
-        @endif
 
         {{-- Clarity badge + views counter (bottom, no gradient) --}}
         <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between">
@@ -100,9 +105,17 @@
         {{-- Footer row --}}
         <div class="flex items-end justify-between pt-2" style="border-top:1px solid #F0EDE8">
             <div>
-                <div class="font-bold text-sm" style="color:#1C1C1E">{{ $property->formatted_price }}</div>
+                @if($property->isForRent() && $property->monthly_rent)
+                    <div class="font-bold text-sm" style="color:#1C1C1E">{{ $property->formatted_rent }}</div>
+                    @if($property->isForSale() && $property->price)
+                        <div class="text-xs" style="color:#8A7968">ou {{ $property->formatted_price }}</div>
+                    @endif
+                @else
+                    <div class="font-bold text-sm" style="color:#1C1C1E">{{ $property->formatted_price }}</div>
+                @endif
                 <div class="text-xs mt-0.5" style="color:#8A7968">
                     {{ $property->getPropertyTypeLabel() }}@if($property->surface_area) · {{ $property->surface_area }}m²@endif
+                    @if($property->isForRent() && $property->furnished)<span class="ml-1 px-1 py-0.5 rounded text-[10px] font-medium" style="background:#E8E0D4">Meublé</span>@endif
                 </div>
             </div>
             <div class="w-7 h-7 rounded-full flex items-center justify-center transition-all group-hover:translate-x-0.5"

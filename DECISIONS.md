@@ -69,3 +69,144 @@
 **Décision** : Plateforme web complète et responsive uniquement.
 
 **Justification** : Conforme aux instructions. L'API Laravel + Sanctum est déjà prête pour une app Flutter. Priorité Android confirmée (marché sénégalais).
+
+---
+
+## Extension location de biens (v1.1)
+
+### Structure vente/location dans le modèle de données
+
+**Décision** : Un champ `transaction_type` enum ('vente', 'location', 'vente_location') plutôt qu'une table pivot.
+
+**Justification** : La majorité des biens sont soit en vente soit en location. Le cas "vente ou location" (promoteur proposant les deux options) reste minoritaire. Un champ simple évite la complexité d'une table pivot tout en couvrant ce cas. Les filtres de recherche restent performants avec un simple WHERE sur enum.
+
+### Champs spécifiques location
+
+| Champ | Type | Description |
+|-------|------|-------------|
+| monthly_rent | decimal(12,0) | Loyer mensuel en FCFA |
+| charges_included | boolean | Charges comprises dans le loyer |
+| charges_detail | text | Détail des charges (eau, électricité, etc.) |
+| deposit_months | integer | Caution en nombre de mois de loyer |
+| lease_duration_months | integer | Durée standard du bail proposée |
+| furnished | boolean | Bien meublé ou non |
+| available_from | date | Date de disponibilité |
+| tenant_type_preferred | enum | Profil locataire souhaité (any, particulier, entreprise, etudiant) |
+
+### Adaptation des statuts de disponibilité
+
+**Ajouts** : 'loue' (bien actuellement loué), 'en_preavis' (locataire en préavis de départ).
+
+**Justification** : Permet d'afficher un bien en location dont le locataire actuel est en préavis — utile pour anticiper et réduire la vacance locative.
+
+### Score de clarté — même pondération vente/location
+
+**Décision** : Les 10 critères existants et leur pondération restent identiques pour la location.
+
+**Justification** : Les critères de vérification sont tout aussi pertinents pour un bailleur : titre foncier (ou mandat de gestion), identité du propriétaire, absence d'hypothèque, cohérence documentaire. Un locataire a autant besoin de confiance dans la légitimité du bailleur qu'un acheteur. Le mandat de vente devient "mandat de gestion locative" pour les agences/mandataires en location.
+
+### Rôle "locataire" = rôle "acheteur" existant
+
+**Décision** : Pas de nouveau rôle. Le rôle 'buyer' couvre désormais acheteur ET locataire potentiel.
+
+**Justification** : Les parcours sont identiques : recherche, favoris, visite, demande (réservation ou candidature location). Créer un rôle distinct aurait complexifié les permissions sans bénéfice fonctionnel. L'interface s'adapte contextuellement selon le type de bien consulté.
+
+### Demande de location vs Réservation
+
+**Décision** : Réutilisation du workflow de réservation avec adaptation contextuelle des libellés.
+
+**Justification** : La mécanique est identique (score minimum requis, validation par le bailleur/vendeur). Le formulaire de demande de location demande la situation professionnelle plutôt que le montant d'avance.
+
+### Fonctionnalités NON implémentées (futures phases)
+
+- Encaissement automatique des loyers
+- Quittances automatiques
+- Gestion des incidents/maintenance
+- Renouvellement automatique de bail
+- État des lieux numérique avancé
+
+**Justification** : Scope explicitement exclu de cette phase. L'architecture ne bloque pas ces futures évolutions — la table reservations peut être étendue pour le suivi de bail.
+
+---
+
+## Mise en production (v1.2)
+
+### Récupération de mot de passe
+
+**Décision** : Implémentation custom plutôt que `laravel/fortify` ou `breeze`.
+
+**Justification** : Le projet utilise déjà des contrôleurs auth custom. Ajouter Fortify aurait créé des conflits de routes et de logique. Les 4 fichiers (2 contrôleurs, 2 vues, 1 email) couvrent le besoin sans dépendance supplémentaire. Token stocké hashé dans `password_reset_tokens`, expire après 60 minutes.
+
+### Service d'email recommandé
+
+**Décision** : Resend en priorité, Brevo en alternative.
+
+| Service | Free tier | Avantages |
+|---------|-----------|-----------|
+| Resend | 3000/mois | API moderne, SDK Laravel natif, deliverability élevée |
+| Brevo | 300/jour (~9000/mois) | SMTP classique, pas de SDK requis, solution européenne |
+
+**Justification** : Pour un lancement Sénégal avec volume modéré, le free tier Resend ou Brevo suffit largement. Pas besoin de payer. Les deux ont une bonne deliverability vers les FAI africains.
+
+### Pages d'erreur personnalisées
+
+**Décision** : Vues Blade dans `resources/views/errors/` (403, 404, 419, 500).
+
+**Justification** : En production avec `APP_DEBUG=false`, Laravel utilise automatiquement ces vues. Elles maintiennent l'identité visuelle et ne révèlent aucune information technique.
+
+### Rate limiting étendu
+
+**Décision** : Throttle ajouté sur les endpoints à risque de spam/abus.
+
+| Endpoint | Limite | Justification |
+|----------|--------|---------------|
+| Login | 5/min | Bruteforce |
+| Register | 10/5min | Création massive comptes |
+| Password email | 3/min | Spam de reset |
+| Favoris | 30/min | Bot spam |
+| Visites | 10/5min | Spam vendeurs |
+| Réservations | 5/5min | Abus réservation |
+| Signalements | 5/10min | Faux signalements |
+
+### Index base de données
+
+**Décision** : Index ajoutés sur les colonnes de filtrage et jointure fréquentes.
+
+**Colonnes indexées** :
+- `properties`: status, city, transaction_type, availability, clarity_level, property_type, published_at
+- `users`: role, status
+- `app_notifications`: (user_id, read)
+- `visit_requests`, `reservations`, `reports`: status
+
+**Justification** : SQLite tolère l'absence d'index sur petits volumes, mais MySQL/PostgreSQL en production bénéficieront significativement de ces index pour les recherches à facettes.
+
+### Compatibilité MySQL
+
+**Note** : Le schéma utilise des ENUM Laravel qui sont traduits en VARCHAR avec contraintes CHECK sur SQLite, et en vrais ENUM sur MySQL. Les migrations ont été écrites pour être portables. Un test sur MySQL réel est recommandé avant mise en production.
+
+### Stockage des documents sensibles
+
+**Décision** : Disque `local` (non public) pour les documents, téléchargement via contrôleur avec vérification d'accès.
+
+**Justification** : Les documents fonciers et identités ne doivent jamais être accessibles par URL directe. Le `DocumentController@download` vérifie que l'utilisateur est propriétaire, admin ou vérificateur avant de servir le fichier.
+
+### Double authentification (2FA) pour mandataires et héritiers
+
+**Décision** : OTP par email obligatoire à chaque connexion pour les vendeurs de type `mandataire` ou `heritier`.
+
+**Justification** : Ces profils représentent un risque accru de fraude immobilière :
+- **Mandataires** : peuvent agir au nom d'un propriétaire absent, avec un mandat potentiellement révoqué ou falsifié
+- **Héritiers** : les successions non réglées génèrent la majorité des litiges fonciers au Sénégal
+
+La 2FA ajoute une couche de vérification d'identité à chaque session. Un code à 6 chiffres est envoyé par email, valable 10 minutes. Les autres types de vendeurs (promoteur, agence, particulier) ne sont pas concernés car leur légitimité est plus facilement vérifiable (RCCM, siège social, etc.).
+
+**Implémentation** :
+- `TwoFactorController` gère la génération, vérification et renvoi de codes
+- Table `otp_codes` avec expiration et marquage `used`
+- LoginController détecte le seller_type et redirige vers le flow 2FA
+- Les codes précédents non utilisés sont invalidés à chaque nouveau code
+
+**Alternative rejetée** : SMS OTP. Plus fiable pour l'identité (numéro = personne), mais :
+1. Coût récurrent (Orange SMS API, Twilio)
+2. Complexité technique (gateway, erreurs réseau, délais)
+3. L'email est suffisant pour cette phase — amélioration SMS possible ultérieurement

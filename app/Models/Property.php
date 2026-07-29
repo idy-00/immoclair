@@ -13,7 +13,10 @@ class Property extends Model
 
     protected $fillable = [
         'user_id', 'title', 'slug', 'property_type', 'seller_type',
-        'description', 'price', 'advance_required', 'payment_terms',
+        'transaction_type', 'description', 'price', 'monthly_rent',
+        'charges_included', 'charges_detail', 'deposit_months',
+        'lease_duration_months', 'furnished', 'available_from', 'tenant_type_preferred',
+        'advance_required', 'payment_terms',
         'surface_area', 'address', 'city', 'district', 'latitude', 'longitude',
         'availability', 'clarity_score', 'clarity_level', 'status',
         'rejection_reason', 'admin_notes', 'reviewed_by', 'reviewed_at',
@@ -23,8 +26,12 @@ class Property extends Model
     protected $casts = [
         'reviewed_at' => 'datetime',
         'published_at' => 'datetime',
+        'available_from' => 'date',
         'is_featured' => 'boolean',
+        'charges_included' => 'boolean',
+        'furnished' => 'boolean',
         'price' => 'decimal:0',
+        'monthly_rent' => 'decimal:0',
         'advance_required' => 'decimal:0',
         'surface_area' => 'decimal:2',
         'latitude' => 'decimal:7',
@@ -57,6 +64,49 @@ class Property extends Model
         return number_format($this->price, 0, ',', ' ') . ' FCFA';
     }
 
+    public function getFormattedRentAttribute(): string
+    {
+        return number_format($this->monthly_rent, 0, ',', ' ') . ' FCFA/mois';
+    }
+
+    public function getDisplayPriceAttribute(): string
+    {
+        if ($this->isForRent()) {
+            return $this->formatted_rent;
+        }
+        return $this->formatted_price;
+    }
+
+    public function isForSale(): bool
+    {
+        return in_array($this->transaction_type, ['vente', 'vente_location']);
+    }
+
+    public function isForRent(): bool
+    {
+        return in_array($this->transaction_type, ['location', 'vente_location']);
+    }
+
+    public function getTransactionTypeLabel(): string
+    {
+        return match($this->transaction_type) {
+            'vente' => 'À vendre',
+            'location' => 'À louer',
+            'vente_location' => 'Vente ou location',
+            default => 'À vendre',
+        };
+    }
+
+    public function getTenantTypeLabel(): string
+    {
+        return match($this->tenant_type_preferred) {
+            'particulier' => 'Particulier',
+            'entreprise' => 'Entreprise',
+            'etudiant' => 'Étudiant',
+            default => 'Tous profils',
+        };
+    }
+
     public function getPropertyTypeLabel(): string
     {
         return match($this->property_type) {
@@ -82,6 +132,8 @@ class Property extends Model
             'disponible' => 'Disponible',
             'reserve' => 'Réservé',
             'vendu' => 'Vendu',
+            'loue' => 'Loué',
+            'en_preavis' => 'En préavis',
             'en_construction' => 'En construction',
             'en_verification' => 'En vérification',
             'suspendu' => 'Suspendu',
@@ -114,15 +166,34 @@ class Property extends Model
     public function scopeFeatured($query) { return $query->where('is_featured', true); }
     public function scopeAvailable($query) { return $query->where('availability', 'disponible'); }
 
+    public function scopeForSale($query) { return $query->whereIn('transaction_type', ['vente', 'vente_location']); }
+    public function scopeForRent($query) { return $query->whereIn('transaction_type', ['location', 'vente_location']); }
+
     public function scopeFilter($query, array $filters)
     {
+        if (!empty($filters['transaction_type'])) {
+            if ($filters['transaction_type'] === 'vente') {
+                $query->forSale();
+            } elseif ($filters['transaction_type'] === 'location') {
+                $query->forRent();
+            }
+        }
         if (!empty($filters['city'])) $query->where('city', $filters['city']);
         if (!empty($filters['property_type'])) $query->where('property_type', $filters['property_type']);
         if (!empty($filters['seller_type'])) $query->where('seller_type', $filters['seller_type']);
         if (!empty($filters['clarity_level'])) $query->where('clarity_level', $filters['clarity_level']);
-        if (!empty($filters['min_price'])) $query->where('price', '>=', $filters['min_price']);
-        if (!empty($filters['max_price'])) $query->where('price', '<=', $filters['max_price']);
         if (!empty($filters['availability'])) $query->where('availability', $filters['availability']);
+        if (!empty($filters['furnished'])) $query->where('furnished', true);
+
+        $isRental = ($filters['transaction_type'] ?? '') === 'location';
+        if ($isRental) {
+            if (!empty($filters['min_rent'])) $query->where('monthly_rent', '>=', $filters['min_rent']);
+            if (!empty($filters['max_rent'])) $query->where('monthly_rent', '<=', $filters['max_rent']);
+        } else {
+            if (!empty($filters['min_price'])) $query->where('price', '>=', $filters['min_price']);
+            if (!empty($filters['max_price'])) $query->where('price', '<=', $filters['max_price']);
+        }
+
         if (!empty($filters['search'])) {
             $query->where(function($q) use ($filters) {
                 $q->where('title', 'like', '%'.$filters['search'].'%')

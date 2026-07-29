@@ -12,17 +12,19 @@ class PropertyController extends Controller
     {
         $filters = $request->only([
             'search', 'city', 'property_type', 'seller_type',
-            'clarity_level', 'min_price', 'max_price', 'availability', 'sort'
+            'clarity_level', 'min_price', 'max_price', 'min_rent', 'max_rent',
+            'availability', 'sort', 'transaction_type', 'furnished'
         ]);
 
         $query = Property::published()->with(['seller', 'coverPhoto', 'verification']);
 
         $query->filter($filters);
 
+        $isRental = ($filters['transaction_type'] ?? '') === 'location';
         $sort = $filters['sort'] ?? 'recent';
         match($sort) {
-            'price_asc' => $query->orderBy('price'),
-            'price_desc' => $query->orderByDesc('price'),
+            'price_asc' => $isRental ? $query->orderBy('monthly_rent') : $query->orderBy('price'),
+            'price_desc' => $isRental ? $query->orderByDesc('monthly_rent') : $query->orderByDesc('price'),
             'clarity' => $query->orderByDesc('clarity_score'),
             default => $query->orderByDesc('published_at'),
         };
@@ -58,6 +60,7 @@ class PropertyController extends Controller
         $similar = Property::published()
             ->where('id', '!=', $property->id)
             ->where('city', $property->city)
+            ->where('transaction_type', $property->transaction_type)
             ->limit(3)
             ->get();
 

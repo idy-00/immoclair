@@ -31,6 +31,7 @@ class PropertyDocument extends Model
             'autorisation_construire' => 'Autorisation de construire',
             'autorisation_vendre' => 'Autorisation de vendre',
             'mandat_vente' => 'Mandat de vente',
+            'mandat_gestion_locative' => 'Mandat de gestion locative',
             'procuration' => 'Procuration',
             'piece_identite_proprietaire' => "Pièce d'identité propriétaire",
             'certificat_heredite' => "Certificat d'hérédité",

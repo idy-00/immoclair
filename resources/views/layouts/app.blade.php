@@ -7,6 +7,10 @@
     <title>@yield('title', 'ImmoClair') — Vérifiez avant d'acheter</title>
     <meta name="description" content="@yield('meta_description', 'ImmoClair sécurise vos transactions immobilières au Sénégal. Vérification documentaire, score de clarté, biens certifiés.')">
 
+    {{-- Favicon --}}
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpg') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo.jpg') }}">
+
     {{-- Fonts loaded via Vite (no external CDN) --}}
 
     {{-- Leaflet bundled via Vite (no CDN) --}}
@@ -22,11 +26,7 @@
 
             {{-- Logo --}}
             <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:#B5622A;">
-                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                        <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
-                    </svg>
-                </div>
+                <img src="{{ asset('images/logo.jpg') }}" alt="ImmoClair" class="w-10 h-10 rounded-lg object-contain" style="background:#fff;">
                 <div>
                     <span class="font-display font-bold text-white text-lg leading-none">ImmoClair</span>
                     <div class="text-xs leading-none mt-0.5" style="color:rgba(255,255,255,0.45);">Vérifiez avant d'acheter</div>
@@ -35,8 +35,8 @@
 
             {{-- Main nav --}}
             <nav class="hidden md:flex items-center gap-6">
-                <a href="{{ route('properties.index') }}" class="nav-link">Biens</a>
-                <a href="{{ route('properties.index') }}?property_type=terrain" class="nav-link">Terrains</a>
+                <a href="{{ route('properties.index') }}" class="nav-link">Acheter</a>
+                <a href="{{ route('properties.index') }}?transaction_type=location" class="nav-link" style="color:#B5622A">Louer</a>
                 <a href="{{ route('properties.index') }}?property_type=villa" class="nav-link">Villas</a>
                 <a href="{{ route('properties.index') }}?property_type=appartement" class="nav-link">Appartements</a>
                 <a href="{{ route('pages.about') }}" class="nav-link">À propos</a>
@@ -116,8 +116,8 @@
     {{-- Mobile nav panel --}}
     <div x-show="mobileOpen" x-transition class="md:hidden" style="border-top:1px solid rgba(255,255,255,0.08);">
         <nav class="flex flex-col px-4 py-3 gap-1">
-            <a href="{{ route('properties.index') }}" class="nav-link py-2">Biens</a>
-            <a href="{{ route('properties.index') }}?property_type=terrain" class="nav-link py-2">Terrains</a>
+            <a href="{{ route('properties.index') }}" class="nav-link py-2">Acheter</a>
+            <a href="{{ route('properties.index') }}?transaction_type=location" class="nav-link py-2" style="color:#B5622A">Louer</a>
             <a href="{{ route('properties.index') }}?property_type=villa" class="nav-link py-2">Villas</a>
             <a href="{{ route('properties.index') }}?property_type=appartement" class="nav-link py-2">Appartements</a>
             <a href="{{ route('pages.about') }}" class="nav-link py-2">À propos</a>
@@ -185,27 +185,24 @@
         <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div class="md:col-span-2">
                 <div class="flex items-center gap-2 mb-3">
-                    <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background:#B5622A;">
-                        <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                            <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
-                        </svg>
-                    </div>
+                    <img src="{{ asset('images/logo.jpg') }}" alt="ImmoClair" class="w-9 h-9 rounded-lg object-contain" style="background:#fff;">
                     <span class="font-display font-bold text-lg">ImmoClair</span>
                 </div>
                 <p class="text-sm leading-relaxed mb-4" style="color:rgba(255,255,255,0.55);">
                     Plateforme de confiance pour les transactions immobilières au Sénégal.
-                    Vérification documentaire, score de clarté, transparence totale.
+                    Vente et location vérifiées, score de clarté, transparence totale.
                 </p>
                 <p class="text-xs leading-relaxed pl-3" style="color:rgba(255,255,255,0.35); border-left:2px solid #B5622A;">
-                    ImmoClair ne remplace pas un notaire, un avocat ou les autorités foncières.
+                    ImmoClair ne remplace pas un notaire, un avocat, un huissier ou les autorités foncières.
                     Le score de clarté est une aide à la décision, pas une certification officielle.
                 </p>
             </div>
             <div>
                 <h4 class="font-semibold text-sm mb-3" style="color:#B5622A;">Navigation</h4>
                 <ul class="space-y-2 text-sm" style="color:rgba(255,255,255,0.55);">
-                    <li><a href="{{ route('properties.index') }}" class="transition-colors hover:text-white">Tous les biens</a></li>
-                    <li><a href="{{ route('register') }}?role=seller" class="transition-colors hover:text-white">Vendre un bien</a></li>
+                    <li><a href="{{ route('properties.index') }}" class="transition-colors hover:text-white">Acheter un bien</a></li>
+                    <li><a href="{{ route('properties.index') }}?transaction_type=location" class="transition-colors hover:text-white">Louer un bien</a></li>
+                    <li><a href="{{ route('register') }}?role=seller" class="transition-colors hover:text-white">Vendre ou louer</a></li>
                     <li><a href="{{ route('pages.about') }}" class="transition-colors hover:text-white">À propos</a></li>
                 </ul>
             </div>

@@ -9,6 +9,9 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\Auth\TwoFactorController;
 use App\Http\Controllers\Seller\DashboardController as SellerDashboard;
 use App\Http\Controllers\Seller\PropertyManageController;
 use App\Http\Controllers\Seller\DocumentController as SellerDocumentController;
@@ -33,6 +36,15 @@ Route::middleware('guest')->group(function () {
     Route::post('/connexion', [LoginController::class, 'login'])->middleware('throttle:5,1');
     Route::get('/inscription', [RegisterController::class, 'showForm'])->name('register');
     Route::post('/inscription', [RegisterController::class, 'register'])->middleware('throttle:10,5');
+    Route::get('/mot-de-passe-oublie', [ForgotPasswordController::class, 'showForm'])->name('password.request');
+    Route::post('/mot-de-passe-oublie', [ForgotPasswordController::class, 'sendResetLink'])->name('password.email')->middleware('throttle:3,1');
+    Route::get('/reinitialiser-mot-de-passe/{token}', [ResetPasswordController::class, 'showForm'])->name('password.reset');
+    Route::post('/reinitialiser-mot-de-passe', [ResetPasswordController::class, 'reset'])->name('password.update')->middleware('throttle:5,1');
+
+    // Two-factor authentication for mandataires/héritiers
+    Route::get('/verification-2fa', [TwoFactorController::class, 'showVerifyForm'])->name('2fa.verify');
+    Route::post('/verification-2fa', [TwoFactorController::class, 'verify'])->name('2fa.verify.submit')->middleware('throttle:5,1');
+    Route::post('/verification-2fa/renvoyer', [TwoFactorController::class, 'resend'])->name('2fa.resend')->middleware('throttle:3,1');
 });
 Route::post('/deconnexion', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
 
@@ -41,18 +53,27 @@ Route::middleware('auth')->group(function () {
     // Secure document download (private disk)
     Route::get('/documents/{document}/telecharger', [DocumentController::class, 'download'])->name('documents.download');
 
-    // Favorites (AJAX)
-    Route::post('/biens/{property}/favori', [PropertyController::class, 'toggleFavorite'])->name('properties.favorite');
+    // Favorites (AJAX) — rate limited
+    Route::post('/biens/{property}/favori', [PropertyController::class, 'toggleFavorite'])
+        ->name('properties.favorite')
+        ->middleware('throttle:30,1');
 
-    // Visit requests
-    Route::post('/biens/{property}/visite', [VisitController::class, 'store'])->name('visits.store');
+    // Visit requests — rate limited
+    Route::post('/biens/{property}/visite', [VisitController::class, 'store'])
+        ->name('visits.store')
+        ->middleware('throttle:10,5');
 
-    // Reservations
-    Route::post('/biens/{property}/reservation', [ReservationController::class, 'store'])->name('reservations.store');
-    Route::post('/reservations/{reservation}/repondre', [ReservationController::class, 'sellerRespond'])->name('reservations.respond');
+    // Reservations — rate limited
+    Route::post('/biens/{property}/reservation', [ReservationController::class, 'store'])
+        ->name('reservations.store')
+        ->middleware('throttle:5,5');
+    Route::post('/reservations/{reservation}/repondre', [ReservationController::class, 'sellerRespond'])
+        ->name('reservations.respond');
 
-    // Reports
-    Route::post('/biens/{property}/signaler', [ReportController::class, 'store'])->name('reports.store');
+    // Reports — rate limited
+    Route::post('/biens/{property}/signaler', [ReportController::class, 'store'])
+        ->name('reports.store')
+        ->middleware('throttle:5,10');
 
     // Visit respond
     Route::post('/visites/{visit}/repondre', [VisitController::class, 'respond'])->name('visits.respond');

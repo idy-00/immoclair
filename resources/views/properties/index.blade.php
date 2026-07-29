@@ -5,7 +5,14 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
     <div class="mb-6">
-        <h1 class="font-display text-2xl font-bold mb-1" style="color:#1C1C1E">Rechercher un bien</h1>
+        @php
+            $pageTitle = match($filters['transaction_type'] ?? '') {
+                'location' => 'Biens à louer',
+                'vente' => 'Biens à vendre',
+                default => 'Rechercher un bien',
+            };
+        @endphp
+        <h1 class="font-display text-2xl font-bold mb-1" style="color:#1C1C1E">{{ $pageTitle }}</h1>
         <p class="text-sm" style="color:#8A7968">
             {{ $properties->total() }} bien{{ $properties->total() !== 1 ? 's' : '' }} trouvé{{ $properties->total() !== 1 ? 's' : '' }}
             @if(!empty(array_filter($filters)))
@@ -51,9 +58,18 @@
         <div class="flex-1 min-w-0">
 
             {{-- Sort bar --}}
+            @php
+                $isRental = ($filters['transaction_type'] ?? '') === 'location';
+                $sortLabels = [
+                    'recent' => 'Plus récents',
+                    'clarity' => 'Meilleur score',
+                    'price_asc' => $isRental ? 'Loyer ↑' : 'Prix ↑',
+                    'price_desc' => $isRental ? 'Loyer ↓' : 'Prix ↓',
+                ];
+            @endphp
             <div class="flex items-center justify-between mb-5">
                 <div class="flex gap-2 flex-wrap">
-                    @foreach(['recent'=>'Plus récents','clarity'=>'Meilleur score','price_asc'=>'Prix ↑','price_desc'=>'Prix ↓'] as $val => $lbl)
+                    @foreach($sortLabels as $val => $lbl)
                     <a href="{{ route('properties.index', array_merge($filters, ['sort'=>$val])) }}"
                        class="px-3 py-1.5 rounded-full text-xs font-medium transition-all"
                        style="{{ ($filters['sort'] ?? 'recent') === $val

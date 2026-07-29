@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Connexion — ImmoClair</title>
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpg') }}">
     @vite(['resources/css/app.css','resources/js/app.js'])
     <style>
         @keyframes kbLeft {
@@ -63,11 +64,7 @@
 
         {{-- Logo --}}
         <a href="{{ route('home') }}" class="relative z-10 flex items-center gap-3 w-fit">
-            <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:#B5622A">
-                <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
-                </svg>
-            </div>
+            <img src="{{ asset('images/logo.jpg') }}" alt="ImmoClair" class="w-11 h-11 rounded-xl object-contain" style="background:#fff">
             <span class="font-display font-bold text-white text-xl">ImmoClair</span>
         </a>
 
@@ -105,9 +102,7 @@
 
             {{-- Mobile logo --}}
             <a href="{{ route('home') }}" class="flex items-center gap-2 mb-8 lg:hidden">
-                <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:#1C1C1E">
-                    <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
-                </div>
+                <img src="{{ asset('images/logo.jpg') }}" alt="ImmoClair" class="w-9 h-9 rounded-lg object-contain" style="background:#fff; border:1px solid #E8E0D4">
                 <span class="font-display font-bold text-lg" style="color:#1C1C1E">ImmoClair</span>
             </a>
 
@@ -154,11 +149,16 @@
                     </div>
                 </div>
 
-                <label class="flex items-center gap-2 cursor-pointer select-none">
-                    <input type="checkbox" name="remember"
-                           class="w-4 h-4 rounded" style="accent-color:#B5622A">
-                    <span class="text-sm" style="color:#8A7968">Rester connecté</span>
-                </label>
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center gap-2 cursor-pointer select-none">
+                        <input type="checkbox" name="remember"
+                               class="w-4 h-4 rounded" style="accent-color:#B5622A">
+                        <span class="text-sm" style="color:#8A7968">Rester connecté</span>
+                    </label>
+                    <a href="{{ route('password.request') }}" class="text-xs hover:underline" style="color:#8A7968">
+                        Mot de passe oublié ?
+                    </a>
+                </div>
 
                 <button type="submit" class="ic-btn" id="submit-btn">
                     <span id="btn-text">Se connecter</span>

@@ -72,7 +72,7 @@
                             @csrf
                             <div class="flex-1">
                                 <select name="doc_type" class="input text-xs mb-2">
-                                    @foreach(['titre_foncier'=>'Titre foncier','nicad'=>'NICAD','plan_cadastral'=>'Plan cadastral','mandat_vente'=>'Mandat de vente','piece_identite_proprietaire'=>"PI Propriétaire",'other'=>'Autre'] as $v=>$l)
+                                    @foreach(['titre_foncier'=>'Titre foncier','nicad'=>'NICAD','plan_cadastral'=>'Plan cadastral','mandat_vente'=>'Mandat de vente','mandat_gestion_locative'=>'Mandat gestion locative','piece_identite_proprietaire'=>"PI Propriétaire",'other'=>'Autre'] as $v=>$l)
                                         <option value="{{ $v }}">{{ $l }}</option>
                                     @endforeach
                                 </select>

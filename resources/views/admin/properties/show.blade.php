@@ -56,8 +56,8 @@
                                ($doc->status === 'pending' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700') }}">
                             {{ ucfirst($doc->status) }}
                         </span>
-                        <a href="{{ asset('storage/'.$doc->file_path) }}" target="_blank"
-                           class="text-xs text-navy hover:underline">Voir</a>
+                        <a href="{{ route('documents.download', $doc) }}" target="_blank"
+                           class="text-xs text-navy hover:underline">Télécharger</a>
                     </div>
                 </div>
                 @empty

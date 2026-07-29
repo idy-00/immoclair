@@ -9,8 +9,28 @@
         @csrf
 
         {{-- Basic info --}}
-        <div class="card-flat p-6 space-y-4">
+        <div class="card-flat p-6 space-y-4" x-data="{ transactionType: '{{ old('transaction_type', 'vente') }}' }">
             <h2 class="font-semibold text-gray-800 border-b border-gray-100 pb-2">Informations générales</h2>
+
+            {{-- Transaction type --}}
+            <div>
+                <label class="label">Type de transaction *</label>
+                <div class="flex gap-2">
+                    @foreach(['vente'=>'Vente','location'=>'Location','vente_location'=>'Vente ou location'] as $v => $l)
+                    <label class="flex-1 cursor-pointer">
+                        <input type="radio" name="transaction_type" value="{{ $v }}"
+                               {{ old('transaction_type', 'vente') === $v ? 'checked' : '' }}
+                               @change="transactionType = '{{ $v }}'"
+                               class="sr-only peer">
+                        <div class="py-2.5 text-center text-xs font-semibold rounded-lg border transition-all peer-checked:border-[#B5622A] peer-checked:bg-[#FEF3E2]"
+                             style="border-color:#E8E0D4; color:#3A3A3C">
+                            {{ $l }}
+                        </div>
+                    </label>
+                    @endforeach
+                </div>
+            </div>
+
             <div>
                 <label class="label">Titre de l'annonce *</label>
                 <input type="text" name="title" value="{{ old('title') }}" required class="input"
@@ -41,13 +61,13 @@
             </div>
         </div>
 
-        {{-- Price --}}
-        <div class="card-flat p-6 space-y-4">
-            <h2 class="font-semibold text-gray-800 border-b border-gray-100 pb-2">Prix et paiement</h2>
+        {{-- Price (Sale) --}}
+        <div class="card-flat p-6 space-y-4" x-data x-show="$root.querySelector('[name=transaction_type]:checked')?.value !== 'location'" x-cloak>
+            <h2 class="font-semibold text-gray-800 border-b border-gray-100 pb-2">Prix de vente</h2>
             <div class="grid grid-cols-2 gap-4">
                 <div>
                     <label class="label">Prix total (FCFA) *</label>
-                    <input type="number" name="price" value="{{ old('price') }}" required class="input" placeholder="Ex: 25000000">
+                    <input type="number" name="price" value="{{ old('price') }}" class="input" placeholder="Ex: 25000000">
                     @error('price') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
@@ -57,10 +77,66 @@
             </div>
             <div>
                 <label class="label">Modalités de paiement *</label>
-                <select name="payment_terms" required class="input">
+                <select name="payment_terms" class="input">
                     <option value="negociable" {{ old('payment_terms')==='negociable'?'selected':'' }}>Négociable</option>
                     <option value="comptant" {{ old('payment_terms')==='comptant'?'selected':'' }}>Comptant uniquement</option>
                     <option value="echelonne" {{ old('payment_terms')==='echelonne'?'selected':'' }}>Échelonné possible</option>
+                </select>
+            </div>
+        </div>
+
+        {{-- Rental info --}}
+        <div class="card-flat p-6 space-y-4" x-data x-show="['location','vente_location'].includes($root.querySelector('[name=transaction_type]:checked')?.value)" x-cloak>
+            <h2 class="font-semibold text-gray-800 border-b border-gray-100 pb-2">Informations de location</h2>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="label">Loyer mensuel (FCFA) *</label>
+                    <input type="number" name="monthly_rent" value="{{ old('monthly_rent') }}" class="input" placeholder="Ex: 350000">
+                    @error('monthly_rent') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="label">Caution (mois de loyer)</label>
+                    <input type="number" name="deposit_months" value="{{ old('deposit_months', 2) }}" class="input" placeholder="Ex: 2">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="label">Durée de bail (mois)</label>
+                    <input type="number" name="lease_duration_months" value="{{ old('lease_duration_months', 12) }}" class="input" placeholder="Ex: 12">
+                </div>
+                <div>
+                    <label class="label">Disponible à partir de</label>
+                    <input type="date" name="available_from" value="{{ old('available_from') }}" class="input">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="furnished" value="1" {{ old('furnished') ? 'checked' : '' }}
+                               class="w-4 h-4 rounded" style="accent-color:#B5622A">
+                        <span class="text-sm" style="color:#1C1C1E">Bien meublé</span>
+                    </label>
+                </div>
+                <div>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="charges_included" value="1" {{ old('charges_included') ? 'checked' : '' }}
+                               class="w-4 h-4 rounded" style="accent-color:#B5622A">
+                        <span class="text-sm" style="color:#1C1C1E">Charges incluses</span>
+                    </label>
+                </div>
+            </div>
+            <div>
+                <label class="label">Détail des charges (optionnel)</label>
+                <input type="text" name="charges_detail" value="{{ old('charges_detail') }}" class="input"
+                       placeholder="Ex: Eau et gardiennage inclus, électricité à la charge du locataire">
+            </div>
+            <div>
+                <label class="label">Profil de locataire souhaité</label>
+                <select name="tenant_type_preferred" class="input">
+                    <option value="any" {{ old('tenant_type_preferred')==='any'?'selected':'' }}>Tous profils</option>
+                    <option value="particulier" {{ old('tenant_type_preferred')==='particulier'?'selected':'' }}>Particulier</option>
+                    <option value="entreprise" {{ old('tenant_type_preferred')==='entreprise'?'selected':'' }}>Entreprise</option>
+                    <option value="etudiant" {{ old('tenant_type_preferred')==='etudiant'?'selected':'' }}>Étudiant</option>
                 </select>
             </div>
         </div>
@@ -112,7 +188,7 @@
             <div id="doc-list" class="space-y-3">
                 <div class="flex gap-3 items-start doc-row">
                     <select name="doc_types[]" class="input text-sm w-48 shrink-0">
-                        @foreach(['titre_foncier'=>'Titre foncier','nicad'=>'NICAD','plan_cadastral'=>'Plan cadastral','mandat_vente'=>'Mandat de vente','piece_identite_proprietaire'=>"Pièce d'identité propriétaire",'certificat_heredite'=>"Certificat d'hérédité",'autorisation_construire'=>'Autorisation construire','other'=>'Autre'] as $v=>$l)
+                        @foreach(['titre_foncier'=>'Titre foncier','nicad'=>'NICAD','plan_cadastral'=>'Plan cadastral','mandat_vente'=>'Mandat de vente','mandat_gestion_locative'=>'Mandat de gestion locative','piece_identite_proprietaire'=>"Pièce d'identité propriétaire",'certificat_heredite'=>"Certificat d'hérédité",'autorisation_construire'=>'Autorisation construire','other'=>'Autre'] as $v=>$l)
                             <option value="{{ $v }}">{{ $l }}</option>
                         @endforeach
                     </select>

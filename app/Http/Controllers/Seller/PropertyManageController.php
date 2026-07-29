@@ -28,13 +28,13 @@ class PropertyManageController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
+        $transactionType = $request->input('transaction_type', 'vente');
+
+        $rules = [
             'title' => 'required|string|max:255',
             'property_type' => 'required|string',
+            'transaction_type' => 'required|in:vente,location,vente_location',
             'description' => 'required|string|min:50',
-            'price' => 'required|numeric|min:0',
-            'advance_required' => 'nullable|numeric|min:0',
-            'payment_terms' => 'required|in:comptant,echelonne,negociable',
             'surface_area' => 'nullable|numeric|min:0',
             'address' => 'required|string|max:255',
             'city' => 'required|string|max:100',
@@ -46,19 +46,66 @@ class PropertyManageController extends Controller
             'documents' => 'nullable|array',
             'documents.*' => 'file|max:10240|mimes:pdf,jpg,jpeg,png',
             'doc_types' => 'nullable|array',
-            'doc_types.*' => 'in:titre_foncier,bail,nicad,plan_cadastral,autorisation_construire,autorisation_vendre,mandat_vente,procuration,piece_identite_proprietaire,certificat_heredite,acte_notoriete,compromis_vente,permis_construire,attestation_conformite,other',
-        ]);
+            'doc_types.*' => 'in:titre_foncier,bail,nicad,plan_cadastral,autorisation_construire,autorisation_vendre,mandat_vente,mandat_gestion_locative,procuration,piece_identite_proprietaire,certificat_heredite,acte_notoriete,compromis_vente,permis_construire,attestation_conformite,other',
+        ];
+
+        if (in_array($transactionType, ['vente', 'vente_location'])) {
+            $rules['price'] = 'required|numeric|min:0';
+            $rules['advance_required'] = 'nullable|numeric|min:0';
+            $rules['payment_terms'] = 'nullable|in:comptant,echelonne,negociable';
+        }
+
+        if (in_array($transactionType, ['location', 'vente_location'])) {
+            $rules['monthly_rent'] = 'required|numeric|min:0';
+            $rules['deposit_months'] = 'nullable|integer|min:0';
+            $rules['lease_duration_months'] = 'nullable|integer|min:1';
+            $rules['furnished'] = 'nullable|boolean';
+            $rules['charges_included'] = 'nullable|boolean';
+            $rules['charges_detail'] = 'nullable|string|max:500';
+            $rules['available_from'] = 'nullable|date';
+            $rules['tenant_type_preferred'] = 'nullable|in:any,particulier,entreprise,etudiant';
+        }
+
+        $validated = $request->validate($rules);
 
         $user = auth()->user();
 
-        $property = Property::create([
-            ...$validated,
+        $propertyData = [
             'user_id' => $user->id,
             'seller_type' => $user->seller_type,
             'slug' => Str::slug($validated['title']) . '-' . uniqid(),
             'status' => 'pending',
             'availability' => 'en_verification',
-        ]);
+            'title' => $validated['title'],
+            'property_type' => $validated['property_type'],
+            'transaction_type' => $validated['transaction_type'],
+            'description' => $validated['description'],
+            'surface_area' => $validated['surface_area'] ?? null,
+            'address' => $validated['address'],
+            'city' => $validated['city'],
+            'district' => $validated['district'] ?? null,
+            'latitude' => $validated['latitude'] ?? null,
+            'longitude' => $validated['longitude'] ?? null,
+        ];
+
+        if (in_array($transactionType, ['vente', 'vente_location'])) {
+            $propertyData['price'] = $validated['price'];
+            $propertyData['advance_required'] = $validated['advance_required'] ?? null;
+            $propertyData['payment_terms'] = $validated['payment_terms'] ?? 'negociable';
+        }
+
+        if (in_array($transactionType, ['location', 'vente_location'])) {
+            $propertyData['monthly_rent'] = $validated['monthly_rent'];
+            $propertyData['deposit_months'] = $validated['deposit_months'] ?? 2;
+            $propertyData['lease_duration_months'] = $validated['lease_duration_months'] ?? 12;
+            $propertyData['furnished'] = $request->boolean('furnished');
+            $propertyData['charges_included'] = $request->boolean('charges_included');
+            $propertyData['charges_detail'] = $validated['charges_detail'] ?? null;
+            $propertyData['available_from'] = $validated['available_from'] ?? null;
+            $propertyData['tenant_type_preferred'] = $validated['tenant_type_preferred'] ?? 'any';
+        }
+
+        $property = Property::create($propertyData);
 
         // Store photos
         if ($request->hasFile('photos')) {
@@ -169,6 +216,22 @@ class PropertyManageController extends Controller
         AuditLog::record('document.added', $property);
 
         return back()->with('success', 'Document ajouté avec succès.');
+    }
+
+    public function destroy(Property $property)
+    {
+        $this->authorizeProperty($property);
+
+        if ($property->status === 'published') {
+            return back()->with('error', 'Un bien publié ne peut pas être supprimé. Contactez le support.');
+        }
+
+        AuditLog::record('property.deleted', $property);
+
+        $property->delete();
+
+        return redirect()->route('seller.properties.index')
+            ->with('success', 'Bien supprimé avec succès.');
     }
 
     private function authorizeProperty(Property $property): void

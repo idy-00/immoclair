@@ -196,3 +196,6 @@ body {
     background: #F0EDE8;
     border: 1px solid var(--ic-border);
 }
+
+/* ─── Alpine.js x-cloak ─────────────────────────────────────── */
+[x-cloak] { display: none !important; }
